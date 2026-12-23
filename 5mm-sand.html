@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b3038">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>5 mm 大搜沙｜北海岸微塑膠採樣挑戰</title>
+<style>
+:root{
+  --ink:#0b3038; --deep:#07242a; --sea:#0f6b73; --shoal:#7fcac6; --foam:#f4fbfa;
+  --sand:#dcc69c; --sand2:#c9af80; --flag:#ff6a3a; --sun:#ffd147;
+  --ok:#0c7a55; --no:#b8321a;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--deep)}
+body{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;
+  color:var(--ink);line-height:1.5;-webkit-text-size-adjust:100%;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button,summary{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#app{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:var(--sand);isolation:isolate}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.num{font-variant-numeric:tabular-nums}
+.iconbtn{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--foam);background:rgba(7,36,42,.45)}
+.iconbtn:active{background:rgba(7,36,42,.8)}
+.iconbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cta{display:block;width:100%;min-height:60px;border-radius:18px;background:var(--flag);color:var(--deep);
+  font-size:21px;font-weight:800;box-shadow:0 4px 0 #b83c14;transition:transform .08s,box-shadow .08s}
+.cta:active{transform:translateY(4px);box-shadow:0 0 0 #b83c14}
+.btn2{min-height:52px;border-radius:16px;font-weight:700;font-size:16px;border:2px solid var(--ink);padding:0 14px;background:transparent}
+.btn2:active{background:rgba(11,48,56,.12)}
+
+/* 首頁 */
+#home{padding:calc(var(--st) + 12px) 18px calc(var(--sb) + 14px);justify-content:space-between;gap:12px}
+#home .top{display:flex;justify-content:space-between;align-items:center}
+.pill{min-height:48px;padding:0 16px;border-radius:14px;background:rgba(7,36,42,.45);color:var(--foam);font-weight:700;font-size:15px}
+.pill:active{background:rgba(7,36,42,.8)}
+#home h1{color:var(--foam);font-weight:900;line-height:1.02;font-size:clamp(44px,15.5vw,66px);letter-spacing:-.02em}
+#home h1 .mm{display:block;color:var(--sun);font-size:.62em;letter-spacing:0;margin-bottom:.08em}
+.lead{color:var(--foam);font-size:17px;font-weight:600;margin-top:10px}
+.quad{border:4px solid var(--flag);border-radius:6px;padding:12px 6px;display:grid;gap:10px;background:rgba(244,232,202,.35)}
+.lrow{display:grid;grid-template-columns:58px repeat(3,1fr);align-items:center;text-align:center;font-size:14px;font-weight:600}
+.lrow b{font-size:17px;font-weight:900}
+.lrow canvas{display:block;margin:0 auto 2px;width:46px;height:46px}
+.lrow+.lrow{border-top:2px dashed rgba(11,48,56,.3);padding-top:10px}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pick button{min-height:54px;border-radius:14px;background:rgba(255,255,255,.6);font-weight:700;font-size:15px}
+.pick button[aria-checked=true]{background:var(--ink);color:var(--foam)}
+.pickinfo{font-size:14px;font-weight:600;margin:0 2px 8px;display:flex;justify-content:space-between;gap:8px}
+.credit{font-size:12px;text-align:center;margin-top:12px;line-height:1.45}
+@media (max-height:700px){
+  #home{gap:8px}.lrow canvas{width:36px;height:36px}.quad{padding:8px 4px;gap:6px}.lrow+.lrow{padding-top:6px}
+  #home h1{font-size:40px}#home h1 .mm{display:inline;margin-right:8px}.lead{font-size:15px;margin-top:6px}.credit{margin-top:8px;font-size:11px}
+  .pick button{min-height:48px}.cta{min-height:56px}
+}
+
+/* 遊戲 */
+#game{pointer-events:none;justify-content:space-between}
+#game button{pointer-events:auto}
+.hud{background:var(--ink);color:var(--foam);padding:calc(var(--st) + 6px) 10px 8px}
+.hud .r1{display:flex;align-items:center;gap:8px}
+.hud .iconbtn{background:rgba(255,255,255,.1)}
+.zones{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-size:13px;font-weight:700}
+.zones div{color:#a9c9cb;transition:color .2s}
+.zones i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin-top:4px;overflow:hidden}
+.zones i::after{content:"";display:block;height:100%;background:var(--shoal);transform-origin:left;transform:scaleX(var(--p,0))}
+.zones .on{color:var(--foam)} .zones .on i::after{background:var(--sun)} .zones .low i::after{background:var(--flag)}
+.hud .r2{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 4px 0;gap:10px}
+#score{font-size:34px;font-weight:900;line-height:1.05}
+#combo{font-size:14px;font-weight:800;color:var(--sun);margin-left:8px;white-space:nowrap}
+.where{text-align:right;font-size:12px;line-height:1.4;color:#cfe4e4}
+.where b{display:block;font-size:14px;color:var(--foam)}
+.foot{background:var(--ink);color:var(--foam);display:flex;align-items:center;justify-content:space-between;padding:8px 14px calc(var(--sb) + 8px);gap:8px}
+.scale{font-size:13px;font-weight:700;text-align:center;line-height:1.2}
+.scale i{display:block;width:36px;height:8px;border:2px solid var(--sun);border-top:0;margin:0 auto 3px}
+.tally{display:flex;gap:4px}
+.tally div{display:flex;align-items:center;gap:4px;font-weight:800;font-size:18px;min-width:70px}
+.tally canvas{width:34px;height:34px}
+.tally .hit canvas{animation:pop .25s}
+@keyframes pop{40%{transform:scale(1.35)}}
+#toast{position:absolute;left:50%;transform:translateX(-50%);background:var(--deep);color:var(--foam);font-weight:700;font-size:15px;padding:8px 16px;border-radius:12px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}
+#toast.on{opacity:1}
+#banner{position:absolute;left:18px;right:18px;top:50%;transform:translateY(-50%);background:var(--ink);color:var(--foam);border-radius:20px;padding:20px;text-align:center;pointer-events:auto;animation:rise .22s ease-out}
+#banner h2{font-size:27px;font-weight:900;line-height:1.2}
+#banner p{font-size:16px;margin-top:6px}
+#banner .chg{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 4px;font-weight:900;font-size:26px;color:var(--sun)}
+#banner .chg small{display:block;font-size:13px;color:#cfe4e4;font-weight:600}
+@keyframes rise{from{opacity:0;margin-top:16px}}
+
+/* 面板 */
+.veil{background:rgba(7,36,42,.72);justify-content:flex-end}
+.sheet{background:var(--foam);border-radius:24px 24px 0 0;padding:20px 18px calc(var(--sb) + 18px);max-height:94%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;animation:up .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sheet.lock{pointer-events:none}
+.qtag{font-size:14px;font-weight:700;color:var(--sea)}
+.sheet h2{font-size:21px;font-weight:800;line-height:1.4;margin:4px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;min-height:56px;padding:10px 14px;border-radius:16px;border:2px solid #b7cccd;background:#fff;text-align:left;font-size:17px;font-weight:600;line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.opt:active{background:#e2f0ef}
+.opt.good{border-color:var(--ok);background:#dff3ea;color:#07503a}.opt.bad{border-color:var(--no);background:#fbe6e0;color:#8a2411}
+.opt.dim{opacity:.55}
+.fb{margin:14px 0;font-size:16px}
+.fb b{display:block;font-size:18px}.fb.y b{color:var(--ok)}.fb.n b{color:var(--no)}
+.snow{display:block;width:100%;height:84px;border-radius:14px;margin-bottom:12px;background:linear-gradient(#0f6b73,#07242a)}
+.snow g{animation:sink 5s linear infinite}.snow g:nth-of-type(2){animation-delay:-1.8s;animation-duration:6.5s}.snow g:nth-of-type(3){animation-delay:-3.4s;animation-duration:5.6s}
+@keyframes sink{from{transform:translateY(-34px)}to{transform:translateY(110px)}}
+
+/* 結算 */
+#result{background:var(--foam);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:block}
+.rhead{background:var(--ink);color:var(--foam);padding:calc(var(--st) + 22px) 20px 20px}
+.rhead .t{font-size:25px;font-weight:900;line-height:1.25;color:var(--sun)}
+.rhead .s{font-size:68px;font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.rhead .s small{font-size:20px;letter-spacing:0;margin-left:6px}
+.rhead p{font-size:15px;color:#cfe4e4}
+.rbody{padding:18px 18px calc(var(--sb) + 24px);display:grid;gap:20px}
+.rbody h3,.ref h3{font-size:17px;font-weight:800;line-height:1.4}
+.take,.sheet h2{text-wrap:balance}
+.take{font-size:20px;font-weight:800;line-height:1.5}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.sum div+div{border-left:2px solid #cfdfdf}
+.sum b{display:block;font-size:26px;font-weight:900;line-height:1.2}.sum span{font-size:14px}
+.chart{display:block;width:100%;height:auto;margin:8px 0 4px}
+.note{font-size:14px;color:#33545a}
+.real{display:flex;align-items:center;gap:12px;margin:4px 0;font-size:25px;font-weight:900}
+.real small{display:block;font-size:14px;font-weight:600;color:#33545a;line-height:1.3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+details{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;transition:transform .2s}
+details[open] summary svg{transform:rotate(180deg)}
+.ref{display:grid;gap:18px;padding:6px 0 18px;font-size:16px;-webkit-user-select:text;user-select:text}
+.ref ul{padding-left:1.2em;display:grid;gap:4px;margin-top:4px}
+.ref table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+.ref th{font-size:13px;text-align:right;padding:4px 0;border-bottom:2px solid var(--ink)}
+.ref th:first-child,.ref td:first-child{text-align:left}
+.ref td{padding:8px 0;border-bottom:1px solid #cfdfdf;text-align:right;font-weight:700}
+.ref td small{display:block;font-weight:500;font-size:13px;color:#33545a}
+#rotate{display:none;position:absolute;inset:0;z-index:9;background:var(--ink);color:var(--foam);place-items:center;font-size:20px;font-weight:800;text-align:center}
+@media (orientation:landscape) and (max-height:480px) and (pointer:coarse){#rotate{display:grid}}
+@media (min-width:600px) and (min-height:481px){
+  #app{width:430px;height:min(100dvh - 32px,900px);border-radius:36px;box-shadow:0 0 0 10px #03161a,0 0 0 12px #2a5a61}
+  #home h1{font-size:64px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="採樣框：點選微塑膠，留下天然物"></canvas>
+
+  <main id="home" class="screen">
+    <div>
+      <div class="top">
+        <button class="pill" id="openRef">科普重點對照</button>
+        <button class="iconbtn mute" aria-label="切換音效"></button>
+      </div>
+      <h1 style="margin-top:14px"><span class="mm">5 mm</span>大搜沙</h1>
+      <p class="lead">48 秒，從沙裡挑出微塑膠</p>
+    </div>
+    <div class="quad">
+      <div class="lrow"><b>點掉</b><span><canvas data-ic="frag"></canvas>碎片</span><span><canvas data-ic="foam"></canvas>保麗龍</span><span><canvas data-ic="pellet"></canvas>塑膠粒</span></div>
+      <div class="lrow"><b>留下</b><span><canvas data-ic="shell"></canvas>貝殼</span><span><canvas data-ic="pebble"></canvas>小石</span><span><canvas data-ic="weed"></canvas>海藻</span></div>
+    </div>
+    <div>
+      <p class="pickinfo"><span id="pickname"></span><span>可換沙灘</span></p>
+      <div class="pick" role="radiogroup" aria-label="選擇沙灘" id="pick"></div>
+      <button class="cta" id="start" style="margin-top:12px">開始挑戰</button>
+      <p class="credit">內容依「I-Sea SOGA 2.0」計畫簡報整理<br>國立臺灣海洋大學 許瑞峯博士團隊</p>
+    </div>
+  </main>
+
+  <section id="game" class="screen" hidden>
+    <div class="hud" id="hud">
+      <div class="r1">
+        <button class="iconbtn" id="pauseBtn" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <div class="zones" id="zones"><div>上濱區<i></i></div><div>高潮線<i></i></div><div>潮間帶<i></i></div></div>
+        <button class="iconbtn mute" aria-label="切換音效"></button>
+      </div>
+      <div class="r2">
+        <div><span id="score" class="num">0</span><span id="combo" class="num"></span></div>
+        <div class="where num" id="where"></div>
+      </div>
+    </div>
+    <div id="toast" role="status"></div>
+    <div id="banner" hidden></div>
+    <div class="foot" id="foot">
+      <div class="scale"><i></i>5 mm</div>
+      <div class="tally num">
+        <div data-k="frag"><canvas data-ic="frag"></canvas><span>0</span></div>
+        <div data-k="foam"><canvas data-ic="foam"></canvas><span>0</span></div>
+        <div data-k="pellet"><canvas data-ic="pellet"></canvas><span>0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="screen veil" hidden><div class="sheet" id="qsheet"></div></section>
+
+  <section id="paused" class="screen veil" hidden><div class="sheet">
+    <h2>暫停中</h2>
+    <button class="cta" id="resume">繼續採樣</button>
+    <button class="btn2" id="quit" style="width:100%;margin-top:16px">回首頁</button>
+  </div></section>
+
+  <section id="result" class="screen" hidden></section>
+
+  <section id="refs" class="screen veil" hidden><div class="sheet">
+    <h2>科普重點對照</h2><div class="ref" id="refbody"></div>
+    <button class="cta" id="closeRef">關閉</button>
+  </div></section>
+
+  <div id="rotate">請把手機轉成直式</div>
+</div>
+
+<script>
+'use strict';
+/* ========== 簡報資料（要改數字或題目，改這一區即可） ========== */
+const BEACHES=[ // 由西到東；mix = 畫面中 [碎片, 保麗龍, 塑膠粒] 的出現比例
+ {s:'八里',  n:'八里沙灘',    sc:'竹圍高中',a:20.44, b:2.52,  mix:[.72,.18,.10],f:'碎片佔比較高'},
+ {s:'沙崙',  n:'沙崙沙灘',    sc:'淡江高中',a:13.50, b:5.18,  mix:[.50,.32,.18]},
+ {s:'中角灣',n:'中角灣沙灘',  sc:'金山高中',a:96.00, b:29.33, mix:[.50,.32,.18]},
+ {s:'大武崙',n:'大武崙白沙灘',sc:'暖暖高中',a:585.33,b:394.56,mix:[.26,.62,.12],f:'保麗龍佔比高'},
+ {s:'福隆',  n:'福隆沙灘',    sc:'雙溪高中',a:4.28,  b:36.00, mix:[.50,.32,.18]}
+];
+const ZONES=[
+ {n:'上濱區',k:.8, d:'乾沙區，輕的保麗龍容易被風吹上來',foam:1.4},
+ {n:'高潮線',k:1.5,d:'潮水退去，漂流物常沿這條線堆積',foam:1},
+ {n:'潮間帶',k:.6, d:'反覆被海水沖刷的濕沙',foam:.7}
+];
+const ZONE_MS=16000;
+const TF=['正確','不正確'];
+const QUIZ=[
+ [ // 第 1 題：微塑膠基礎
+  {q:'微塑膠指的是哪個大小範圍的塑膠？',o:['1 μm～5 mm','5 mm～5 cm','只有肉眼看不到的才算'],e:'微塑膠粒徑為 1 μm～5 mm，有些肉眼可見，有些得用顯微鏡才看得到。'},
+  {q:'工廠製造的工業塑膠粒，屬於哪一類微塑膠？',o:['初級塑膠','次級塑膠'],e:'一開始就做成小顆粒的是初級塑膠。大型塑膠風化裂解成的碎屑，才是次級塑膠。'},
+  {q:'保麗龍箱在海邊曬到碎裂，掉下的碎屑屬於？',o:['次級塑膠','初級塑膠'],e:'大型塑膠經風化裂解產生的碎屑，稱為次級塑膠。'},
+  {q:'塑膠袋平均只用約 15 分鐘，自然分解可能要多久？',o:['長達 450 年甚至更久','大約 45 天','大約 4 年半'],e:'用 15 分鐘，卻可能留下長達 450 年甚至更久。源頭減量比事後清理更有效。'},
+  {q:'全球每年約有多少塑膠進入海洋？',o:['約 800～1,000 萬噸','約 8～10 萬噸','約 8,000～1 萬噸'],e:'全球每年約有 800～1,000 萬噸塑膠入海，之後還會繼續碎裂成微塑膠。'}
+ ],
+ [ // 第 2 題：時空異質性
+  {q:'「某次採樣中這片沙灘數值最高，所以它長期最髒。」這個說法正確嗎？',o:TF,a:1,e:'單次採樣只是一個瞬間，不足以判定長期趨勢。要看多次、多點的資料。'},
+  {q:'福隆沙灘從 4.28 變成 36.00 items/m²，最適合怎麼解讀？',o:['分布會隨時間變動，需持續監測','福隆從此成為污染最嚴重的沙灘','前一次採樣一定做錯了'],e:'這是時空異質性的例子。兩次採樣能看出差異，但還不能說是長期趨勢。'},
+  {q:'哪些因素會改變沙灘上的微塑膠分布？',o:['潮汐、波浪、污染來源和颱風','只有遊客人數','只有沙子的顏色'],e:'潮汐、波浪、污染來源與極端天候都會影響分布，所以同一片沙灘也會一直變。'},
+  {q:'「只在高潮線採一次，就能代表整片沙灘。」這個說法正確嗎？',o:TF,a:1,e:'上濱區、高潮線和潮間帶的分布可能很不同，颱風前後也會改變，所以要分區、多次採樣。'}
+ ],
+ [ // 第 3 題：海洋塑膠雪花
+  {snow:1,q:'「海洋塑膠雪花」是怎麼形成的？',o:['微塑膠與藻類、黏液、碎屑纏結','低溫讓塑膠結冰後沉入海底','保麗龍碎屑被風吹到海面上'],e:'微塑膠與藻類、胞外黏液和碎屑纏在一起，成團往下沉，就是海洋塑膠雪花。'},
+  {snow:1,q:'海洋塑膠雪花可能干擾什麼？',o:['沉降速度、碳封存與生物放大','海水的鹹度與潮汐時間','沙灘的顏色與沙粒大小'],e:'塑膠混進下沉的團塊，會干擾沉降速度與碳封存，也可能經由食物鏈造成生物放大。'},
+  {snow:1,q:'「微塑膠都浮在海面，不會影響深海。」這個說法正確嗎？',o:TF,a:1,e:'微塑膠會和藻類、黏液、碎屑纏結後沉降，把影響帶往更深的海裡。'}
+ ]
+];
+const TITLES=[[1600,'微塑膠鷹眼研究員'],[1100,'北海岸採樣隊長'],[600,'潮間帶觀察員'],[0,'見習採樣員']];
+const TAKEAWAY='沙灘上的微塑膠一直在變，一次採樣不能替任何一片沙灘貼上「最髒」的標籤。';
+
+/* ========== 工具 ========== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FONT='"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif';
+
+/* ========== 音效（Web Audio 合成） ========== */
+const snd={ctx:null,muted:store.get('isea-mute')==='1',
+ unlock(){
+  if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{this.ctx=new A()}catch(e){return}
+   const n=this.ctx.sampleRate*2,b=this.ctx.createBuffer(1,n,this.ctx.sampleRate),d=b.getChannelData(0);
+   for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.noise=b}
+  if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});
+ },
+ tone(f,t=0,d=.12,type='triangle',v=.16,to){
+  if(this.muted||!this.ctx||this.ctx.state!=='running')return;
+  const c=this.ctx,o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;
+  o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);
+  g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+  o.connect(g).connect(c.destination);o.start(s);o.stop(s+d+.02);
+ },
+ hit(c){const sc=[523,587,659,784,880,1047,1175,1319];this.tone(sc[Math.min(c-1,7)],0,.11)},
+ bad(){this.tone(170,0,.18,'sine',.25,90)},
+ clear(){this.tone(784,0,.09);this.tone(1175,.07,.14)},
+ right(){[523,659,784,1047].forEach((f,i)=>this.tone(f,i*.08,.16))},
+ wrong(){this.tone(294,0,.18,'triangle',.18);this.tone(220,.15,.26,'triangle',.18)},
+ whistle(){this.tone(1400,0,.16,'sine',.1,1700)},
+ end(){[392,523,659,784,1047].forEach((f,i)=>this.tone(f,i*.11,.28))},
+ wave(big){
+  if(this.muted||!this.ctx||this.ctx.state!=='running')return;
+  const c=this.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime,D=1.9;
+  s.buffer=this.noise;f.type='lowpass';f.frequency.setValueAtTime(300,t);f.frequency.linearRampToValueAtTime(big?2200:1100,t+D/2);f.frequency.linearRampToValueAtTime(250,t+D);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(big?.35:.2,t+D/2);g.gain.linearRampToValueAtTime(.001,t+D);
+  s.connect(f).connect(g).connect(c.destination);s.start(t);s.stop(t+D);
+ }};
+['pointerdown','touchend','click'].forEach(e=>document.addEventListener(e,()=>snd.unlock(),{passive:true}));
+const buzz=ms=>{if(!snd.muted&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+function drawMute(){$$('.mute').forEach(b=>{b.setAttribute('aria-pressed',snd.muted);b.setAttribute('aria-label',snd.muted?'開啟音效':'靜音');
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>'+(snd.muted?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11"/>')+'</svg>'})}
+$$('.mute').forEach(b=>b.onclick=()=>{snd.muted=!snd.muted;store.set('isea-mute',snd.muted?'1':'0');drawMute();if(!snd.muted)snd.hit(3)});
+
+/* ========== 圖形（全部用 Canvas 繪製，先存成小圖再重複貼） ========== */
+function poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
+const ART={
+ frag(c,r,col){
+  const k=5+Math.floor(rnd(3)),p=[],o=rnd(6);
+  for(let i=0;i<k;i++){const a=o+i/k*6.283,q=r*rnd(.72,1);p.push([Math.cos(a)*q,Math.sin(a)*q*.86])}
+  poly(c,p);c.fillStyle=col;c.fill();c.shadowColor='transparent';
+  c.save();poly(c,p);c.clip();c.fillStyle='rgba(255,255,255,.38)';poly(c,[p[0],p[1],p[2],[r*.1,0]]);c.fill();
+  c.fillStyle='rgba(0,0,0,.16)';poly(c,[p[3],p[4],[r*.1,0]]);c.fill();c.restore();
+  poly(c,p);c.strokeStyle='rgba(0,0,0,.38)';c.lineWidth=1.2;c.lineJoin='round';c.stroke();
+ },
+ foam(c,r){
+  const b=[[0,0,.5]];for(let i=0;i<7;i++){const a=i/7*6.283+rnd(.4);b.push([Math.cos(a)*.58,Math.sin(a)*.52,rnd(.3,.42)])}
+  c.fillStyle='#fff';c.beginPath();b.forEach(q=>{c.moveTo((q[0]+q[2])*r,q[1]*r);c.arc(q[0]*r,q[1]*r,q[2]*r,0,6.3)});c.fill();c.shadowColor='transparent';
+  c.strokeStyle='#a9bbc1';c.lineWidth=1.1;b.forEach(q=>{c.beginPath();c.arc(q[0]*r,q[1]*r,q[2]*r*.92,0,6.3);c.fillStyle='#fbfdfd';c.fill();c.stroke()});
+ },
+ pellet(c,r,col){
+  c.fillStyle=col;c.beginPath();c.ellipse(0,r*.14,r*.86,r*.74,0,0,6.3);c.fill();c.shadowColor='transparent';
+  c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(0,r*.14,r*.86,r*.74,0,0,6.3);c.fill();
+  c.fillStyle=col;c.beginPath();c.ellipse(0,-r*.1,r*.86,r*.66,0,0,6.3);c.fill();
+  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.1;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=r*.1;c.beginPath();c.ellipse(0,-r*.1,r*.5,r*.36,0,0,6.3);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.ellipse(-r*.42,-r*.4,r*.16,r*.09,-.6,0,6.3);c.fill();
+ },
+ shell(c,r,col){
+  c.beginPath();c.moveTo(-r*.24,r*.8);c.lineTo(-r*.95,-r*.1);
+  for(let i=0;i<6;i++){const a=Math.PI+(i+.5)/6*Math.PI,b=Math.PI+(i+1)/6*Math.PI;c.quadraticCurveTo(Math.cos(a)*r*1.12,Math.sin(a)*r*.98-r*.08,Math.cos(b)*r*.95,Math.sin(b)*r*.78-r*.1)}
+  c.lineTo(r*.24,r*.8);c.closePath();c.fillStyle=col;c.fill();c.shadowColor='transparent';
+  c.strokeStyle='rgba(96,44,24,.65)';c.lineWidth=1.2;c.lineJoin='round';c.stroke();
+  c.beginPath();for(let i=1;i<6;i++){const a=Math.PI+i/6*Math.PI;c.moveTo(0,r*.72);c.lineTo(Math.cos(a)*r*.93,Math.sin(a)*r*.76-r*.1)}c.stroke();
+ },
+ pebble(c,r,col){
+  c.beginPath();c.ellipse(0,0,r*.98,r*.72,rnd(-.4,.4),0,6.3);c.fillStyle=col;c.fill();c.shadowColor='transparent';
+  c.save();c.clip();c.fillStyle='rgba(255,255,255,.17)';c.beginPath();c.ellipse(-r*.25,-r*.35,r*.7,r*.36,-.2,0,6.3);c.fill();
+  c.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<13;i++)c.fillRect(rnd(-r,r),rnd(-r,r),1.6,1.6);c.restore();
+ },
+ weed(c,r,col){
+  c.strokeStyle=col;c.lineCap='round';c.lineWidth=r*.2;
+  c.beginPath();c.moveTo(-r*.8,r*.7);c.quadraticCurveTo(-r*.1,r*.3,r*.1,-r*.9);c.moveTo(-r*.25,r*.3);c.quadraticCurveTo(r*.4,r*.3,r*.85,-r*.3);c.moveTo(-r*.02,-r*.1);c.quadraticCurveTo(-r*.5,-r*.2,-r*.7,-r*.65);c.moveTo(r*.3,r*.2);c.lineTo(r*.75,r*.55);c.stroke();
+  c.shadowColor='transparent';c.fillStyle=col;[[.1,-.85],[.8,-.3],[-.68,-.62],[.74,.55]].forEach(q=>{c.beginPath();c.arc(q[0]*r,q[1]*r,r*.17,0,6.3);c.fill()});
+ }};
+ART.big=ART.frag;
+const COL={frag:['#12a3b4','#2d6be0','#e2434a','#f4b400','#e2609f'],foam:['#fff','#fff','#fff'],pellet:['#d9f1f5','#ffb861','#fdfdf8'],
+ shell:['#f3b8a0','#f1d9bd','#d99a83'],pebble:['#7b7770','#596165','#8e7d6a'],weed:['#53621f','#6d3c26'],big:['#2d6be0','#e2434a','#12a3b4']};
+const IS_MP={frag:1,foam:1,pellet:1};
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const SPR={},BASE_R=20;
+for(const t in COL)SPR[t]=COL[t].map(col=>{
+ const r=t==='big'?42:BASE_R,s=Math.ceil(r*2.7),k=document.createElement('canvas');k.width=k.height=s*DPR;
+ const c=k.getContext('2d');c.scale(DPR,DPR);c.translate(s/2,s/2);c.shadowColor='rgba(60,38,10,.5)';c.shadowBlur=4*DPR;c.shadowOffsetY=2.5*DPR;
+ ART[t](c,r,col);return{k,s,r}});
+function spr(c,t,v,x,y,r,rot,al=1){const p=SPR[t][v],s=p.s*r/p.r;if(s<=0)return;c.save();c.globalAlpha=al;c.translate(x,y);c.rotate(rot);c.drawImage(p.k,-s/2,-s/2,s,s);c.restore()}
+$$('canvas[data-ic]').forEach(k=>{k.width=k.height=46*DPR;const c=k.getContext('2d');c.scale(DPR,DPR);spr(c,k.dataset.ic,0,23,22,18,0)});
+
+/* ========== 畫布與沙灘底圖 ========== */
+const app=$('#app'),cv=$('#cv'),cx=cv.getContext('2d');
+let W=0,H=0,PR={x:0,y:0,w:0,h:0},bg=null,need=true;
+const waveY=(x,ph,amp=9)=>Math.sin(x/47+ph)*amp+Math.sin(x/23+ph*1.7)*amp*.4;
+const lineY=x=>PR.y+PR.h*.5+Math.sin(x/75+.6)*PR.h*.07;
+function makeBg(kind){ // 'home' 或潮位帶 0-2
+ bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const c=bg.getContext('2d');c.scale(DPR,DPR);
+ c.fillStyle=kind===2?'#b39a70':kind===1?'#d0b888':'#dfca9f';c.fillRect(0,0,W,H);
+ const cols=['rgba(90,62,28,.28)','rgba(255,248,226,.5)','rgba(40,40,40,.22)','rgba(170,110,60,.25)'];
+ for(let i=0;i<4;i++){c.fillStyle=cols[i];for(let j=0;j<W*H/520;j++){const s=rnd(.8,2);c.fillRect(rnd(W),rnd(H),s,s)}}
+ if(kind===0){c.strokeStyle='rgba(140,104,58,.16)';c.lineWidth=7;for(let y=PR.y+30;y<H;y+=52){c.beginPath();for(let x=0;x<W+10;x+=10)c.lineTo(x,y+waveY(x,y,7));c.stroke()}}
+ if(kind===1){for(let i=0;i<420;i++){const x=rnd(W),d=(rnd()+rnd()+rnd()-1.5)*46;c.fillStyle=pick(['rgba(70,52,24,.5)','rgba(84,96,40,.45)','rgba(120,84,44,.5)']);c.save();c.translate(x,lineY(x)+d);c.rotate(rnd(3));c.fillRect(-3,-.8,rnd(3,9),1.6);c.restore()}}
+ if(kind===2){const g=c.createLinearGradient(0,PR.y,0,PR.y+PR.h);g.addColorStop(0,'rgba(15,107,115,.42)');g.addColorStop(.6,'rgba(15,107,115,.06)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.lineWidth=3;[.12,.3,.55].forEach((q,i)=>{c.strokeStyle=`rgba(255,255,255,${.5-i*.14})`;c.beginPath();for(let x=0;x<W+8;x+=8)c.lineTo(x,PR.y+PR.h*q+waveY(x,i*2,10));c.stroke()})}
+ if(kind==='home'){
+  const q=$('.quad').getBoundingClientRect(),gap=q.top-$('.lead').getBoundingClientRect().bottom,q0=clamp((gap-4)/78,.2,1),y0=q.top-app.getBoundingClientRect().top-26*q0;
+  const band=(off,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,0);for(let x=0;x<W+8;x+=8)c.lineTo(x,y0+off*q0+waveY(x,1,8*q0));c.lineTo(W,0);c.fill()};
+  band(17,'rgba(120,92,50,.45)');band(8,'#fbffff');band(-2,'#7fcac6');band(-20,'#2b9298');
+  const g=c.createLinearGradient(0,0,0,y0);g.addColorStop(0,'#0b4a52');g.addColorStop(1,'#137079');band(-42,g);
+ }
+}
+function layout(){
+ const r=app.getBoundingClientRect(),oldPR={...PR};W=app.clientWidth;H=app.clientHeight;if(!W||!H)return;
+ cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+ if(G.screen==='home')makeBg('home');
+ else{
+  const a=$('#hud').getBoundingClientRect(),b=$('#foot').getBoundingClientRect();
+  if(a.height)PR={x:8,y:a.bottom-r.top+8,w:W-16,h:b.top-a.bottom-16};
+  if(oldPR.w)G.items.forEach(i=>{i.x=PR.x+(i.x-oldPR.x)/oldPR.w*PR.w;i.y=PR.y+(i.y-oldPR.y)/oldPR.h*PR.h});
+  $('#toast').style.top=PR.y+14+'px';makeBg(G.zone);
+ }
+ need=true;render();
+}
+
+/* ========== 遊戲狀態 ========== */
+const G={screen:'home',beach:Math.floor(rnd(5)),zone:0,items:[],fx:[],lastEv:null,used:[[],[],[]],paused:false};
+const B=()=>BEACHES[G.beach];
+function newRun(){
+ Object.assign(G,{screen:'game',zone:0,left:ZONE_MS,score:0,combo:0,maxCombo:0,tally:{frag:0,foam:0,pellet:0},hits:0,wrong:0,
+  quads:[],right:0,ev:null,evAt:0,evMul:1,mix:[...B().mix],items:[],fx:[],wait:null,sweep:null,paused:false,run:false,shot:0});
+ G.nextEv=G.lastEv?(G.lastEv==='typhoon'?'season':'typhoon'):pick(['typhoon','season']);G.lastEv=G.nextEv;
+ show('game');hud();startZone(0);
+}
+// 真實豐度跨度約 200 倍，畫面顆數以對數壓縮，並加入隨機變異（空間異質性）
+function meanCount(){const base=G.ev==='season'?B().b:B().a;return(2+2.9*Math.log10(Math.max(1,base*ZONES[G.zone].k)))*G.evMul}
+function newQuad(typical){
+ const cap=clamp(Math.floor(PR.w*PR.h/9200),11,24);
+ const n=clamp(Math.round(meanCount()*clamp(cap/22,.65,1)*(typical?1:rnd(.5,1.4))),1,cap),mix=[G.mix[0],G.mix[1]*ZONES[G.zone].foam,G.mix[2]],sum=mix[0]+mix[1]+mix[2];
+ G.items=[];let got=0;
+ if(rnd()<.45)add('big',rnd(37,42));
+ for(let i=0;i<n;i++){let u=rnd(sum),t=u<mix[0]?'frag':u<mix[0]+mix[1]?'foam':'pellet';if(add(t,rnd(13,18)))got++}
+ const d=4+Math.floor(rnd(4));for(let i=0;i<d;i++)add(pick(['shell','shell','pebble','weed']),rnd(17,23));
+ G.quads.push({n:got,z:G.zone,ev:!!G.ev});G.alive=got;need=true;
+}
+function add(t,r){
+ for(let k=0;k<70;k++){
+  const x=rnd(PR.x+r+12,PR.x+PR.w-r-12);let y=rnd(PR.y+r+12,PR.y+PR.h-r-12);
+  if(G.zone===1&&k<45&&t!=='big')y=clamp(lineY(x)+(rnd()+rnd()-1)*PR.h*.27,PR.y+r+12,PR.y+PR.h-r-12);
+  if(G.items.every(i=>Math.hypot(i.x-x,i.y-y)>Math.max(46,i.r+r+12))){
+   G.items.push({t,r,x,y,v:Math.floor(rnd(SPR[t].length)),rot:t==='shell'||t==='pellet'?rnd(-.7,.7):rnd(6.28),age:-rnd(130),shake:0});return true}
+ }return false;
+}
+function startZone(z){
+ G.zone=z;G.left=ZONE_MS;G.run=false;G.combo=0;G.fx=[];layout();newQuad();hud();
+ banner(`<h2>${ZONES[z].n}</h2><p>${z===0?'點掉塑膠，留下天然物':ZONES[z].d}</p>`);
+ snd.whistle();G.wait={t:z===0?1200:1500,skip:true,cb(){banner();G.run=true}};loopOn();
+}
+function doEvent(){
+ G.evAt=G.quads.length;G.run=false;G.combo=0;hud();
+ const typ=G.nextEv==='typhoon',b=B();
+ let html;
+ if(typ){
+  const up=rnd()<.5;G.next=()=>{G.ev='typhoon';G.evMul=up?1.6:.45;G.mix=up?[.35,.5,.15]:[.6,.15,.25]};
+  html=`<h2>颱風過境！</h2><div class="chg">${up?'顆粒變多了':'顆粒變少了'}</div><p>${up?'大浪把新的塑膠推上岸，保麗龍變多':'大浪把塑膠捲走或埋進沙裡，保麗龍變少'}<br><small>遊戲模擬，實際變化每次不同</small></p>`;
+  G.evText=up?'颱風過境後，顆粒變多':'颱風過境後，顆粒變少';
+ }else{
+  G.next=()=>{G.ev='season'};
+  html=`<h2>季節海流變化</h2><div class="chg num"><span>${b.a.toFixed(2)}<small>2025/11</small></span><svg width="28" height="20" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h23M17 3l8 7-8 7"/></svg><span>${b.b.toFixed(2)}<small>2026/05</small></span></div><p>同一片沙灘，單位 items/m²<br><small>兩次採樣的差異，不等於長期趨勢</small></p>`;
+  G.evText='季節海流變化，換到 2026/05 的豐度';
+ }
+ banner(html);snd.wave(typ);buzz(typ?[40,60,80]:30);G.sweep={t:0,typ};
+ G.wait={t:4200,skip:true,cb(){banner();G.run=true}};
+}
+function banner(h){const b=$('#banner');b.hidden=!h;if(h){b.hidden=false;b.style.animation='none';b.offsetWidth;b.style.animation='';b.innerHTML=h}}
+$('#banner').addEventListener('click',()=>{if(G.wait&&G.wait.skip&&!G.sweep)G.wait.t=0});
+
+/* ---------- 主迴圈：沒有動畫時不重畫，省電 ---------- */
+let raf=0,last=0;
+function loopOn(){if(!raf){last=0;raf=requestAnimationFrame(loop)}}
+function loopOff(){cancelAnimationFrame(raf);raf=0}
+function loop(ts){
+ raf=requestAnimationFrame(loop);const dt=last?Math.min(ts-last,100):16;last=ts;
+ if(G.wait){G.wait.t-=dt;if(G.wait.t<=0){const f=G.wait.cb;G.wait=null;f()}}
+ else if(G.run){
+  G.left-=dt;
+  if(G.zone===1&&!G.ev&&G.left<ZONE_MS*.55){doEvent()}
+  if(G.left<=0){endZone();return}
+ }
+ if(G.sweep){G.sweep.t+=dt/1900;if(G.sweep.t>=.5&&G.next){G.next();G.next=null;newQuad(true);G.items.forEach(i=>i.age=200);hud()}if(G.sweep.t>=1)G.sweep=null;need=true}
+ for(const i of G.items){if(i.age<180){i.age+=dt;need=true}if(i.shake>0){i.shake-=dt;need=true}}
+ if(G.fx.length){need=true;for(const f of G.fx)f.t+=dt/f.d;G.fx=G.fx.filter(f=>f.t<1)}
+ const p=Math.round((1-G.left/ZONE_MS)*160)/160;if(p!==G.shown){G.shown=p;timebar(p)}
+ if(need)render();
+}
+function timebar(p){$$('#zones>div').forEach((d,i)=>{d.classList.toggle('on',i===G.zone);d.classList.toggle('low',i===G.zone&&p>.75);d.firstElementChild.style.setProperty('--p',i<G.zone?1:i===G.zone?1-p:0)})}
+function render(){
+ need=false;if(!bg)return;cx.drawImage(bg,0,0,W,H);if(G.screen!=='game')return;
+ for(const i of G.items){const a=clamp(i.age/180,0,1),s=a<1?a*(2.2-1.2*a):1;spr(cx,i.t,i.v,i.x+(i.shake>0?Math.sin(i.shake/18)*5:0),i.y,i.r*s,i.rot)}
+ // 採樣框
+ cx.strokeStyle='#ff6a3a';cx.lineWidth=4;cx.strokeRect(PR.x,PR.y,PR.w,PR.h);
+ cx.fillStyle='#ff6a3a';[[0,0],[1,0],[0,1],[1,1]].forEach(q=>{cx.beginPath();cx.arc(PR.x+q[0]*PR.w,PR.y+q[1]*PR.h,7,0,6.3);cx.fill()});
+ if(G.sweep){
+  const e=Math.sin(G.sweep.t*Math.PI),y=PR.y-30+(PR.h+80)*Math.min(1,e*1.08);
+  const w=(o,c)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(0,0);for(let x=0;x<W+12;x+=12)cx.lineTo(x,y+o+waveY(x,G.sweep.t*9,G.sweep.typ?16:9));cx.lineTo(W,0);cx.fill()};
+  w(12,'rgba(251,255,255,.95)');w(0,G.sweep.typ?'#2c6a74':'#58b3b1');w(-34,G.sweep.typ?'#1c4f59':'#2b9298');
+ }
+ for(const f of G.fx){
+  if(f.k==='fly'){const e=f.t*f.t,x=f.x+(f.tx-f.x)*e,y=f.y+(f.ty-f.y)*e-Math.sin(f.t*3.14)*40;spr(cx,f.s,f.v,x,y,f.r*(1.25-.5*f.t),f.rot+f.t*3)}
+  else{cx.globalAlpha=1-f.t*f.t;cx.font=`900 ${f.sz||22}px ${FONT}`;cx.textAlign='center';cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle='#0b3038';cx.fillStyle=f.c;const y=f.y-24-f.t*26;cx.strokeText(f.s,f.x,y);cx.fillText(f.s,f.x,y);cx.globalAlpha=1}
+ }
+}
+/* ---------- 點擊判定 ---------- */
+cv.addEventListener('pointerdown',e=>{
+ if(G.screen!=='game'||G.paused||!raf)return;
+ if(G.wait&&!G.sweep&&G.wait.skip){G.wait.t=0;return}
+ if(!G.run)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
+ for(const i of G.items){const d=Math.hypot(i.x-x,i.y-y);if(d<Math.max(28,i.r+8)&&d<bd){bd=d;best=i}}
+ if(best)tap(best);
+});
+const WARN={shell:'貝殼留在沙灘',pebble:'這是小石頭',weed:'海藻是天然的'};
+function tap(i){
+ if(IS_MP[i.t]){
+  G.items.splice(G.items.indexOf(i),1);G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);G.hits++;G.tally[i.t]++;
+  const pts=10+Math.min(5,Math.floor(G.combo/5));G.score+=pts;snd.hit(G.combo);buzz(8);
+  const el=$(`.tally [data-k=${i.t}]`),q=el.getBoundingClientRect(),a=app.getBoundingClientRect();
+  G.fx.push({k:'fly',s:i.t,v:i.v,r:i.r,rot:i.rot,x:i.x,y:i.y,tx:q.left-a.left+17,ty:q.top-a.top+16,t:0,d:380});
+  float('+'+pts,i.x,i.y,'#ffd147');el.classList.remove('hit');el.offsetWidth;el.classList.add('hit');
+  if(--G.alive===0){const b=G.quads[G.quads.length-1].n*2;G.score+=b;snd.clear();float('整框完成 +'+b,W/2,PR.y+PR.h/2,'#fff',26,900);newQuad()}
+ }else if(i.t==='big'){toast('大於 5 mm，不算微塑膠');i.shake=220;snd.tone(300,0,.08,'sine',.12);
+ }else{G.combo=0;G.wrong++;G.score=Math.max(0,G.score-5);i.shake=260;toast(WARN[i.t]);float('−5',i.x,i.y,'#ff9c7a');snd.bad();buzz(35)}
+ need=true;hud();
+}
+function float(s,x,y,c,sz,d=600){if(G.fx.length<40)G.fx.push({k:'txt',s,x:clamp(x,30,W-30),y,c,sz,t:0,d})}
+let toT;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>t.classList.remove('on'),1100)}
+function hud(){
+ $('#score').textContent=G.score;$('#combo').textContent=G.combo>2?'連擊 ×'+G.combo:'';
+ for(const k in G.tally)$(`.tally [data-k=${k}] span`).textContent=G.tally[k];
+ const b=B(),s=G.ev==='season';
+ $('#where').innerHTML=`<b>${b.n}</b>${s?'2026/05':'2025/11'}｜${(s?b.b:b.a).toFixed(2)} items/m²${G.ev==='typhoon'?'<br>颱風後（模擬）':'<br>'+(s?'換季後':b.sc)}`;
+ timebar(1-G.left/ZONE_MS);
+}
+function endZone(){loopOff();G.run=false;G.fx=[];G.sweep=null;$('#toast').classList.remove('on');hud();render();snd.whistle();quiz(G.zone)}
+
+/* ========== 快問快答 ========== */
+const SNOW='<svg class="snow" viewBox="0 0 360 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+[[70,1],[185,1.25],[295,.9]].map(([x,s])=>`<g><g transform="translate(${x} 0) scale(${s})" style="animation:none"><path d="M-16 2q8-14 18-6t14 8q-4 14-14 10t-18-12z" fill="#dff3ea" opacity=".55"/><path d="M-10 4q10-8 22 2M-6 10q8-4 14 0" stroke="#8fc77a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M-6 -3l6-3 3 5-5 3z" fill="#ff6a3a"/><path d="M6 6l6 1-1 5-6-1z" fill="#6fb4ff"/><circle cx="-8" cy="8" r="2.6" fill="#fff"/></g></g>`).join('')+'</svg>';
+function lock(el){el.classList.add('lock');setTimeout(()=>el.classList.remove('lock'),500)} // 避免快速點擊時誤選
+function quiz(z){
+ let pool=QUIZ[z].map((_,i)=>i).filter(i=>!G.used[z].includes(i));if(!pool.length){G.used[z]=[];pool=QUIZ[z].map((_,i)=>i)}
+ const id=pick(pool),q=QUIZ[z][id];G.used[z].push(id);
+ const ans=q.o[q.a||0],opts=q.o===TF?TF:shuffle(q.o),sh=$('#qsheet');
+ sh.innerHTML=`${q.snow?SNOW:''}<p class="qtag">快問快答 ${z+1}／3，答對 +100</p><h2>${q.q}</h2><div class="opts">${opts.map(o=>`<button class="opt"><span>${o}</span></button>`).join('')}</div><div class="after" hidden></div>`;
+ show('quiz');sh.scrollTop=0;lock(sh);
+ const bs=[...sh.querySelectorAll('.opt')];
+ bs.forEach(b=>b.onclick=()=>{
+  const mine=b.textContent,ok=mine===ans;
+  bs.forEach(x=>{x.disabled=true;if(x.textContent===ans){x.classList.add('good');x.insertAdjacentHTML('beforeend','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M5 13l5 5 9-11"/></svg>')}else if(x===b)x.classList.add('bad');else x.classList.add('dim')});
+  if(ok){G.score+=100;G.right++;snd.right();buzz(20)}else snd.wrong();hud();
+  const af=sh.querySelector('.after');af.hidden=false;
+  af.innerHTML=`<div class="fb ${ok?'y':'n'}" role="status"><b>${ok?'答對了，+100':'差一點'}</b>${q.e}</div><button class="cta">${z<2?'前往'+ZONES[z+1].n:'看採樣結果'}</button>`;
+  const go=af.querySelector('.cta');go.onclick=()=>{if(z<2){show('game');startZone(z+1)}else result()};
+  sh.scrollTo({top:sh.scrollHeight,behavior:calm?'auto':'smooth'});
+ });
+}
+
+/* ========== 結算 ========== */
+function chart(){
+ const q=G.quads,w=350,h=128,base=88,top=22,gap=12,zs=[0,1,2].map(z=>q.filter(k=>k.z===z).length);
+ const bw=Math.min(26,(w-gap*2)/q.length),tot=bw*q.length+gap*2,mx=Math.max(...q.map(k=>k.n)),mn=Math.min(...q.map(k=>k.n));
+ let x=(w-tot)/2,s='',iM=q.findIndex(k=>k.n===mx),im=q.findIndex(k=>k.n===mn);
+ q.forEach((k,i)=>{
+  if(i&&q[i-1].z!==k.z)x+=gap;
+  const bh=Math.max(3,k.n/mx*(base-top)),b=bw*.8;
+  if(i===G.evAt&&G.ev)s+=`<line x1="${x-bw*.1}" x2="${x-bw*.1}" y1="4" y2="${base}" stroke="#b8321a" stroke-width="2" stroke-dasharray="4 3"/>`;
+  s+=`<rect x="${x}" y="${base-bh}" width="${b}" height="${bh}" rx="${Math.min(3,b/3)}" fill="#0f6b73"/>`;
+  if(i===iM||i===im)s+=`<text x="${x+b/2}" y="${base-bh-5}" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3038">${k.n}</text>`;
+  x+=bw;
+ });
+ x=(w-tot)/2;zs.forEach((c,z)=>{s+=`<line x1="${x}" x2="${x+c*bw-bw*.2}" y1="${base+3}" y2="${base+3}" stroke="#0b3038" stroke-width="2"/>`;
+  s+=`<text x="${clamp(x+c*bw/2,24,w-24)}" y="${base+(zs.some(v=>v*bw<46)&&z===1?36:20)}" text-anchor="middle" font-size="14" font-weight="600" fill="#0b3038">${ZONES[z].n}</text>`;x+=c*bw+gap});
+ return{svg:`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="每個採樣框的微塑膠顆數，最少 ${mn}，最多 ${mx}">${s}</svg>`,mn,mx}
+}
+function result(){
+ G.screen='result';const b=B(),ti=TITLES.findIndex(t=>G.score>=t[0]),title=TITLES[ti][1],acc=G.hits+G.wrong?Math.round(G.hits/(G.hits+G.wrong)*100):0;
+ const best=+store.get('isea-best')||0,rec=G.score>best;if(rec)store.set('isea-best',G.score);
+ const c=chart(),el=$('#result');
+ el.innerHTML=`<div class="rhead"><p>${b.n}｜${b.sc}</p><p class="t">${title}</p><p class="s num" style="color:var(--foam)">${G.score}<small>分</small></p>
+ <p>${ti?`再 ${TITLES[ti-1][0]-G.score} 分成為「${TITLES[ti-1][1]}」`:'最高稱號達成'}${rec&&best?'，刷新個人紀錄':best&&!rec?`，個人最佳 ${best}`:''}</p></div>
+ <div class="rbody">
+  <p class="take">${TAKEAWAY}</p>
+  <div class="sum num"><div><b>${G.hits}</b><span>顆微塑膠</span></div><div><b>${acc}%</b><span>辨識正確率</span></div><div><b>${G.right}／3</b><span>快問快答</span></div></div>
+  <div><button class="cta" id="again">再玩一次</button><div class="two"><button class="btn2" id="other">換一片沙灘</button><button class="btn2" id="share">分享成績</button></div></div>
+  <div><h3>你採了 ${G.quads.length} 個框，每框${c.mn===c.mx?'':'都不太一樣'}</h3>${c.svg}
+   <p class="note">每根長條是一個採樣框裡的微塑膠顆數，最少 ${c.mn} 顆、最多 ${c.mx} 顆。紅色虛線：${G.evText}。</p>
+   <p class="note" style="margin-top:6px">你挑出碎片 ${G.tally.frag}、保麗龍 ${G.tally.foam}、塑膠粒 ${G.tally.pellet}。顆數為遊戲模擬。</p></div>
+  <div><h3>${b.n}的實際採樣豐度</h3><div class="real num"><span>${b.a.toFixed(2)}<small>2025/11</small></span><svg width="26" height="18" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10h23M17 3l8 7-8 7"/></svg><span>${b.b.toFixed(2)}<small>2026/05</small></span></div><p class="note">單位 items/m²${b.f?'，'+b.f:''}。兩次採樣看得到差異，還看不出長期趨勢。</p></div>
+  <details><summary>科普重點對照<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary><div class="ref">${refHTML()}</div></details>
+ </div>`;
+ show('result');el.scrollTop=0;lock(el);snd.end();
+ $('#again').onclick=newRun;$('#other').onclick=home;
+ $('#share').onclick=async e=>{
+  const web=/^https?:/.test(location.protocol),txt=`我在「5 mm 大搜沙」挑戰${b.n}，拿到 ${G.score} 分（${title}），挑出 ${G.hits} 顆微塑膠！\n${TAKEAWAY}`,btn=e.currentTarget;
+  if(navigator.share){try{await navigator.share(web?{title:'5 mm 大搜沙',text:txt,url:location.href}:{title:'5 mm 大搜沙',text:txt});return}catch(x){if(x.name==='AbortError')return}}
+  const full=txt+(web?'\n'+location.href:'');let ok=false;
+  try{await navigator.clipboard.writeText(full);ok=true}catch(x){const t=document.createElement('textarea');t.value=full;t.style.cssText='position:fixed;top:0;opacity:0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(y){}t.remove()}
+  btn.textContent=ok?'已複製成績':'請改用截圖';setTimeout(()=>btn.textContent='分享成績',1800);
+ };
+}
+function refHTML(){return `
+ <div><h3>微塑膠是什麼</h3><ul><li>粒徑 1 μm～5 mm</li><li>初級塑膠：一開始就是小顆粒，例如工業塑膠粒</li><li>次級塑膠：大型塑膠風化裂解成的碎屑</li></ul></div>
+ <div><h3>用得短，留得久</h3><ul><li>塑膠袋平均使用約 15 分鐘，自然分解可能長達 450 年甚至更久</li><li>全球每年約 800～1,000 萬噸塑膠入海</li></ul></div>
+ <div><h3>時空異質性</h3><ul><li>不貼「誰最髒」的標籤，要看潮汐、波浪、污染來源與颱風等極端天候</li><li>上濱區、高潮線、潮間帶的分布不同，颱風前後也會改變</li><li>單次採樣不足以判定長期趨勢</li></ul></div>
+ <div><h3>海洋塑膠雪花 Marine plastic snow</h3><ul><li>微塑膠與藻類、胞外黏液、碎屑纏結後沉降</li><li>會干擾沉降速度、碳封存與生物放大</li></ul></div>
+ <div><h3>五所基地學校與沙灘</h3><table class="num"><tr><th>items/m²（由西到東）</th><th>2025/11</th><th>2026/05</th></tr>${BEACHES.map(b=>`<tr><td>${b.n}<small>${b.sc}${b.f?'，'+b.f:''}</small></td><td>${b.a.toFixed(2)}</td><td>${b.b.toFixed(2)}</td></tr>`).join('')}</table></div>
+ <div><h3>哪些是遊戲模擬</h3><ul><li>上表豐度來自簡報，畫面顆數以對數壓縮，不能換算回真實豐度</li><li>各潮位帶的差異、颱風的影響，以及各類塑膠的出現比例，都是示意設定</li></ul></div>`}
+
+/* ========== 畫面切換 ========== */
+function show(id){
+ ['home','game','quiz','paused','result','refs'].forEach(k=>$('#'+k).hidden=!(k===id||(k==='game'&&(id==='quiz'||id==='paused'))||(k==='home'&&id==='refs')));
+}
+function home(){loopOff();G.screen='home';G.items=[];G.paused=false;show('home');layout()}
+function setBeach(i){G.beach=i;$$('#pick button').forEach((b,j)=>b.setAttribute('aria-checked',i===j));$('#pickname').textContent=`${B().n}｜${B().sc}`}
+$('#pick').innerHTML=BEACHES.map(b=>`<button role="radio">${b.s}</button>`).join('');
+$$('#pick button').forEach((b,i)=>b.onclick=()=>{setBeach(i);snd.hit(i+1)});
+$('#start').onclick=()=>{snd.unlock();newRun()};
+function pause(){if(G.screen!=='game'||G.paused||!raf)return;G.paused=true;loopOff();show('paused')}
+$('#pauseBtn').onclick=pause;
+$('#resume').onclick=()=>{G.paused=false;show('game');need=true;loopOn()};
+$('#quit').onclick=home;
+$('#refbody').innerHTML=refHTML();
+$('#openRef').onclick=()=>show('refs');$('#closeRef').onclick=()=>show('home');
+$('#refs').onclick=e=>{if(e.target.id==='refs')show('home')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* ========== 防誤觸：縮放、下拉重整、長按選單 ========== */
+['gesturestart','gesturechange','contextmenu','dblclick'].forEach(e=>document.addEventListener(e,x=>x.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.sheet,#result'))e.preventDefault()},{passive:false});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G.screen!=='result')layout()},120)});
+
+drawMute();setBeach(G.beach);layout();
+</script>
+</body>
+</html>
